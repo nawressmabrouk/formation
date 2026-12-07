@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ editing|default(false) ? 'Modifier un participant | Syntaxia' : 'Inscription | Syntaxia' }}{% endblock %}
+
+{% block body %}
+    <main class="form-page">
+        <div class="form-shell">
+            <a class="form-back" href="{{ path('list_participants') }}">← Retour aux participants</a>
+            <header class="form-heading">
+                <span class="form-kicker">{{ editing|default(false) ? 'Espace Syntaxia' : 'Rejoignez Syntaxia' }}</span>
+                <h1>{{ editing|default(false) ? 'Modifier le participant' : 'Inscrire un participant' }}</h1>
+                <p>
+                    {{ editing|default(false)
+                        ? 'Mettez à jour les coordonnées et la formation du participant.'
+                        : 'Renseignez les coordonnées du participant et choisissez la formation qui l’intéresse.' }}
+                </p>
+            </header>
+
+            <section class="form-card" aria-label="Informations du participant">
+                {{ form_start(f, {'attr': {'class': 'simple-form'}}) }}
+                    <h2 class="form-section-title">Coordonnées et formation</h2>
+                    {{ form_errors(f) }}
+
+                    <label>Nom complet</label>
+                    {{ form_widget(f.nom) }}
+
+                    <label>Adresse e-mail</label>
+                    {{ form_widget(f.email) }}
+
+                    <label>Téléphone</label>
+                    {{ form_widget(f.telephone) }}
+
+                    <label>Fonction</label>
+                    {{ form_widget(f.fonction) }}
+
+                    <label>Formation choisie</label>
+                    {{ form_widget(f.formation) }}
+
+                    {% if f.plainPassword is defined %}
+                        <label>Mot de passe</label>
+                        {{ form_widget(f.plainPassword) }}
+                    {% endif %}
+
+                    <label>
+                        {{ form_widget(f.isSubscribe) }}
+                        Recevoir les actualités de Syntaxia
+                    </label>
+
+                    {{ form_widget(f.submit, {'label': editing|default(false) ? 'Enregistrer les modifications' : 'Enregistrer le participant'}) }}
+                {{ form_end(f) }}
+            </section>
+        </div>
+    </main>
+{% endblock %}

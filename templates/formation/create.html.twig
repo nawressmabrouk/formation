@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% set edit_mode = editing|default(false) %}
+{% set page_title = edit_mode ? 'Modifier une formation' : 'Ajouter une formation' %}
+{% set page_description = edit_mode
+    ? 'Mettez à jour les informations de cette formation.'
+    : 'Complétez les informations ci-dessous pour présenter une nouvelle formation dans votre catalogue.' %}
+{% set submit_label = edit_mode ? 'Enregistrer les modifications' : 'Enregistrer la formation' %}
+
+{% block title %}{{ page_title }} | Syntaxia{% endblock %}
+
+{% block body %}
+    <main class="form-page">
+        <div class="form-shell">
+            <a class="form-back" href="{{ path('list_formations') }}">← Retour aux formations</a>
+            <header class="form-heading">
+                <span class="form-kicker">Catalogue Syntaxia</span>
+                <h1>{{ page_title }}</h1>
+                <p>{{ page_description }}</p>
+            </header>
+
+            <section class="form-card" aria-label="Informations de la formation">
+                {{ form_start(f, {'attr': {'class': 'simple-form'}}) }}
+                <h2 class="form-section-title">Détails de la formation</h2>
+                {{ form_errors(f) }}
+
+                <label>Titre de la formation</label>
+                {{ form_widget(f.titre) }}
+
+                <label>Prix</label>
+                {{ form_widget(f.price) }}
+
+                <label>Durée (heures)</label>
+                {{ form_widget(f.duree) }}
+
+                <label>Date de début</label>
+                {{ form_widget(f.beginAt) }}
+
+                <label>Image (URL)</label>
+                {{ form_widget(f.image) }}
+
+                {{ form_widget(f.submit, {'label': submit_label}) }}
+                {{ form_end(f) }}
+            </section>
+        </div>
+    </main>
+{% endblock %}

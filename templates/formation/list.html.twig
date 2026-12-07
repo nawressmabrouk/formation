@@ -1,0 +1,256 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Formations | Centre de formation{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .formations-page { min-height: 65vh; padding: 58px 20px 76px; }
+        .formations-container { width: min(1120px, 100%); margin: 0 auto; }
+        .formations-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .formations-eyebrow {
+            margin: 0 0 10px;
+            color: #a77d2e;
+            font-size: 12px;
+            font-weight: 750;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+        .formations-heading h1 {
+            margin: 0;
+            color: #17233b;
+            font-size: clamp(30px, 4vw, 42px);
+            letter-spacing: -.045em;
+        }
+        .formations-intro { margin: 10px 0 0; color: #6d7890; line-height: 1.6; }
+        .create-formation {
+            display: inline-flex;
+            flex: 0 0 auto;
+            min-height: 44px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 16px;
+            border-radius: 10px;
+            color: #fff;
+            border: 1px solid #c9a55c;
+            color: #fff;
+            background: #0f1f3d;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background .18s ease, transform .18s ease;
+        }
+        .create-formation:hover { transform: translateY(-2px); color: #0f1f3d; background: #c9a55c; }
+        .formations-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+        .formation-card {
+            overflow: hidden;
+            border: 1px solid #e8e1d3;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 10px 26px rgba(15, 31, 61, .06);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .formation-card:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(15, 31, 61, .12); }
+        .formation-visual {
+            position: relative;
+            display: grid;
+            height: 190px;
+            place-items: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f7f1de, #e4e9ef);
+        }
+        .formation-image { width: 100%; height: 100%; object-fit: cover; }
+        .formation-placeholder {
+            color: #0f1f3d;
+            font-size: 50px;
+            font-weight: 800;
+            letter-spacing: -.08em;
+        }
+        .formation-date {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            padding: 8px 11px;
+            border: 1px solid rgba(201,165,92,.6);
+            border-radius: 9px;
+            color: #0f1f3d;
+            background: rgba(247,241,222,.96);
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .formation-details { padding: 21px; }
+        .formation-details h2 {
+            min-height: 48px;
+            margin: 0;
+            color: #17233b;
+            font-size: 19px;
+            line-height: 1.35;
+            letter-spacing: -.025em;
+        }
+        .formation-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+        .formation-fact {
+            padding: 7px 10px;
+            border-radius: 8px;
+            color: #59667d;
+            background: #f3f5f9;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .formation-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #edf0f5;
+        }
+        .formation-price { color: #0f1f3d; font-size: 14px; font-weight: 750; }
+        .formation-register { color: #a77d2e; font-size: 13px; font-weight: 750; text-decoration: none; white-space: nowrap; }
+        .formation-register:hover { text-decoration: underline; }
+        .formation-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .formation-edit, .formation-delete {
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .formation-edit { border: 1px solid #d8c18d; color: #0f1f3d; background: #f7f1de; }
+        .formation-edit:hover { background: #ead9ae; }
+        .formation-delete { border: 1px solid #ead3cf; color: #a33b32; background: #fff8f6; }
+        .formation-delete:hover { border-color: #d3a29b; background: #fcece9; }
+        .formations-search { margin-bottom: 28px; }
+        .formations-search .simple-form {
+            display: flex;
+            max-width: 620px;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+        .formations-search .simple-form input:not([type="checkbox"]):not([type="hidden"]) {
+            flex: 1;
+            min-width: 0;
+            width: auto;
+        }
+        .formations-search .simple-form button,
+        .formations-search .simple-form input[type="submit"] {
+            flex: 0 0 auto;
+            margin: 0;
+            white-space: nowrap;
+        }
+        .formations-empty {
+            padding: 42px 24px;
+            border: 1px dashed #cfd4e2;
+            border-radius: 16px;
+            color: #68748a;
+            background: #fff;
+            text-align: center;
+        }
+        .formations-empty p { margin: 0 0 12px; }
+        .formations-empty a { color: #a77d2e; font-weight: 700; text-decoration: none; }
+        @media (max-width: 900px) { .formations-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 600px) {
+            .formations-page { padding: 42px 14px 58px; }
+            .formations-heading { align-items: start; flex-direction: column; }
+            .formations-grid { grid-template-columns: 1fr; gap: 16px; }
+            .formation-visual { height: 210px; }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <main class="formations-page">
+        <div class="formations-container">
+            <header class="formations-heading">
+                <div>
+                    <p class="formations-eyebrow">Apprendre et progresser</p>
+                    <h1>Nos formations</h1>
+                    <p class="formations-intro">Trouvez le parcours qui vous aidera à atteindre vos objectifs.</p>
+                </div>
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a class="create-formation" href="{{ path('formation_create') }}">+ Ajouter une formation</a>
+                {% endif %}
+            </header>
+
+            <section class="formations-search">
+                {{ form_start(f, {'attr': {'class': 'simple-form'}}) }}
+                {{ form_widget(f.titre, {'attr': {'placeholder': 'Rechercher une formation par titre'}}) }}
+                {{ form_widget(f.Valider) }}
+                {{ form_end(f) }}
+            </section>
+
+            
+            {% if formations is not empty %}
+                <section class="formations-grid" aria-label="Liste des formations">
+                    {% for formation in formations %}
+                        <article class="formation-card">
+                            <div class="formation-visual">
+                                {% if formation.image %}
+                                    <img class="formation-image" src="{{ formation.image }}" alt="{{ formation.titre|default('Formation') }}">
+                                {% else %}
+                                    <span class="formation-placeholder" aria-hidden="true">F</span>
+                                {% endif %}
+                                {% if formation.beginAt %}
+                                    <span class="formation-date">{{ formation.beginAt|date('d/m/Y') }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="formation-details">
+                                <h2>
+                                    {% if formation.titre is defined and formation.titre %}
+                                        {{ formation.titre }}
+                                    {% elseif formation.nom is defined and formation.nom %}
+                                        {{ formation.nom }}
+                                    {% elseif formation.name is defined and formation.name %}
+                                        {{ formation.name }}
+                                    {% elseif formation.id is defined %}
+                                        Formation #{{ formation.id }}
+                                    {% else %}
+                                        Formation
+                                    {% endif %}
+                                </h2>
+                                <div class="formation-facts">
+                                    {% if formation.duree is not null %}
+                                        <span class="formation-fact">{{ formation.duree }} heures</span>
+                                    {% endif %}
+                                    {% if formation.beginAt %}
+                                        <span class="formation-fact">Prochaine session</span>
+                                    {% endif %}
+                                </div>
+                                <div class="formation-card-footer">
+                                    <span class="formation-price">
+                                        {% if formation.price is not null %}
+                                            {{ formation.price|number_format(2, ',', ' ') }}
+                                        {% else %}
+                                            Tarif sur demande
+                                        {% endif %}
+                                    </span>
+                                    {% if is_granted('ROLE_ADMIN') %}
+                                        <div class="formation-actions">
+                                            <a class="formation-edit" href="{{ path('formation_edit', {'id': formation.id}) }}">Modifier</a>
+                                            <a class="formation-delete" href="{{ path('formation_delete', {'id': formation.id}) }}">Supprimer</a>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </section>
+            {% else %}
+                <div class="formations-empty">
+                    <p>Aucune formation disponible pour le moment.</p>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('formation_create') }}">Ajouter la première formation</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </main>
+{% endblock %}

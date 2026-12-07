@@ -1,0 +1,92 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion | Syntaxia{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .login-page { padding-top: 64px; }
+        .login-shell { width: min(460px, 100%); }
+        .login-heading { margin-bottom: 24px; text-align: center; }
+        .login-heading p { margin-right: auto; margin-left: auto; }
+        .login-card { padding: 32px; }
+        .login-form { display: grid; gap: 19px; }
+        .login-field label { display: block; margin-bottom: 8px; color: #26344c; font-size: 13px; font-weight: 700; }
+        .login-error {
+            padding: 12px 14px;
+            border: 1px solid #f0c9c4;
+            border-radius: 9px;
+            color: #8e2f26;
+            background: #fff4f2;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .login-submit { width: 100%; margin-top: 2px; }
+        .login-register { margin: 20px 0 0; padding-top: 17px; border-top: 1px solid #eee8db; color: #68748a; font-size: 13px; text-align: center; }
+        .login-register a { color: #a77d2e; font-weight: 700; text-decoration: none; }
+        .login-register a:hover { text-decoration: underline; }
+        .login-home { display: block; margin-top: 20px; color: #a77d2e; font-size: 13px; font-weight: 700; text-align: center; text-decoration: none; }
+        .login-home:hover { text-decoration: underline; }
+        @media (max-width: 600px) {
+            .login-page { padding-top: 42px; }
+            .login-card { padding: 24px 20px; }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <main class="form-page login-page">
+        <div class="form-shell login-shell">
+            <header class="form-heading login-heading">
+                <span class="form-kicker">Espace Syntaxia</span>
+                <h1>Bienvenue</h1>
+                <p>Connectez-vous pour accéder à votre espace de formation.</p>
+            </header>
+
+            <section class="form-card login-card" aria-label="Connexion à Syntaxia">
+                <form class="login-form" action="{{ path('app_login') }}" method="post">
+                    {% if error %}
+                        <div class="login-error" role="alert">
+                            Adresse e-mail ou mot de passe invalide. Veuillez réessayer.
+                        </div>
+                    {% endif %}
+
+                    <div class="login-field">
+                        <label for="_username">Adresse e-mail</label>
+                        <input
+                            class="form-control"
+                            type="email"
+                            id="_username"
+                            name="_username"
+                            value="{{ last_username|default('') }}"
+                            autocomplete="username"
+                            required
+                            autofocus
+                        >
+                    </div>
+
+                    <div class="login-field">
+                        <label for="_password">Mot de passe</label>
+                        <input
+                            class="form-control"
+                            type="password"
+                            id="_password"
+                            name="_password"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                    <button class="form-submit login-submit" type="submit">Se connecter</button>
+                </form>
+                <p class="login-register">
+                    Pas encore inscrit ?
+                    <a href="{{ path('participant_create') }}">Inscrire un participant</a>
+                </p>
+            </section>
+
+            <a class="login-home" href="{{ path('home') }}">← Retour à l’accueil</a>
+        </div>
+    </main>
+{% endblock %}
