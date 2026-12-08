@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 
 final class ParticipantController extends AbstractController
@@ -38,7 +40,11 @@ final class ParticipantController extends AbstractController
 
             $entityManager->persist($participant);
             $entityManager->flush();
+            if ($this->isGranted('ROLE_ADMIN')) {
             return $this->redirectToRoute('list_participants');
+        }
+
+            return $this->redirectToRoute('app_login');
         }
         return $this->render(
             'participant/create.html.twig',
@@ -92,18 +98,27 @@ final class ParticipantController extends AbstractController
     }
 
 
-    #[Route('/admin/listParticipant', name: 'list_participants')]
-    public function ListParticipants(EntityManagerInterface $entityManager): Response
+#[Route('/admin/listParticipant', name: 'list_participants')]
+    public function ListFormations(EntityManagerInterface $entityManager, Request $request): Response
     {
-        $participants = $entityManager->createQueryBuilder()
-            ->select('participant.id AS id, participant.nom AS nom, participant.email AS email, participant.isSubscribe AS isSubscribe, participant.fonction AS fonction, participant.telephone AS telephone, formation.id AS formationId, formation.titre AS formationTitle, IDENTITY(participant.formation) AS linkedFormationId')
-            ->from(Participant::class, 'participant')
-            ->leftJoin('participant.formation', 'formation')
-            ->getQuery()
-            ->getResult();
-
+        $participants = $entityManager->getRepository(Participant::class)->findAll();
+        $form = $this->createFormBuilder()
+        ->add("nom",TextType::class) 
+        ->add('Valider', SubmitType::class)
+        ->getForm();
+        $form->handleRequest($request);
+        
+        $repo = $entityManager->getRepository(Participant::class);
+        $participants = $repo->findAll();
+        // lancer la recherche quand on clique sur le bouton
+        if ($form->isSubmitted())
+        {
+        $data = $form->getData();
+       $participants = $repo->recherche($data['nom']);
+        }
         return $this->render('participant/list.html.twig', [
-            'participants' => $participants
+            'participants' => $participants,
+            'f' => $form->createView()
         ]);
     }
 
@@ -137,6 +152,24 @@ final class ParticipantController extends AbstractController
         ]);
 
 
+    }
+
+    #[Route('/mes-formations', name: 'participant_formations')]
+    public function myFormations(): Response
+    {
+        $participant = $this->getUser();
+
+        if (!$participant instanceof Participant) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $formations = $participant->getFormation()
+            ? [$participant->getFormation()]
+            : [];
+
+        return $this->render('participant/formations.html.twig', [
+            'formations' => $formations,
+        ]);
     }
           
     #[Route('/logout', name: 'app_logout')]

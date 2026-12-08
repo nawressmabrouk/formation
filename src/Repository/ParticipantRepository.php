@@ -16,6 +16,15 @@ class ParticipantRepository extends ServiceEntityRepository
         parent::__construct($registry, Participant::class);
     }
 
+    public function recherche($s)
+    {
+        return $this->createQueryBuilder('p')
+            ->where('p.nom LIKE :nom')
+            ->setParameter('nom', '%' . $s . '%')
+            ->getQuery()
+            ->getResult();
+    }
+
 //    /**
 //     * @return Participant[] Returns an array of Participant objects
 //     */

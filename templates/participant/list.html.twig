@@ -14,6 +14,25 @@
             gap: 24px;
             margin-bottom: 32px;
         }
+        .participants-search { margin-bottom: 28px; }
+        .participants-search .simple-form {
+            display: flex;
+            max-width: 620px;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+        .participants-search .simple-form input:not([type="checkbox"]):not([type="hidden"]) {
+            flex: 1;
+            min-width: 0;
+            width: auto;
+        }
+        .participants-search .simple-form button,
+        .participants-search .simple-form input[type="submit"] {
+            flex: 0 0 auto;
+            margin: 0;
+            white-space: nowrap;
+        }
         .participants-eyebrow {
             margin: 0 0 10px;
             color: #a77d2e;
@@ -158,6 +177,13 @@
                 <a class="add-participant" href="{{ path('participant_create') }}">+ Ajouter un participant</a>
             </header>
 
+            <section class="participants-search">
+                {{ form_start(f, {'attr': {'class': 'simple-form'}}) }}
+                {{ form_widget(f.nom, {'attr': {'placeholder': 'Rechercher un participant par nom'}}) }}
+                {{ form_widget(f.Valider) }}
+                {{ form_end(f) }}
+            </section>
+
             {% if participants is not empty %}
                 <section class="participants-grid" aria-label="Liste des participants">
                     {% for participant in participants %}
@@ -184,10 +210,8 @@
                             <div class="participant-formation">
                                 <span class="participant-formation-label">Formation</span>
                                 <span class="participant-formation-name">
-                                    {% if participant.formationId is not null %}
-                                        {{ participant.formationTitle|default('Formation sans titre') }}
-                                    {% elseif participant.linkedFormationId is not null %}
-                                        Formation #{{ participant.linkedFormationId }} indisponible
+                                    {% if participant.formation %}
+                                        {{ participant.formation.titre|default('Formation sans titre') }}
                                     {% else %}
                                         Non renseignée
                                     {% endif %}

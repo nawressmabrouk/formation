@@ -128,15 +128,17 @@
         <header class="site-header">
             <nav class="site-nav" aria-label="Navigation principale">
                 <a class="brand" href="{{ path('home') }}">
-                    <img class="brand-logo" src="{{ app.request.basePath }}/images/syntaxia_logo.png" alt="Syntaxia - Centre de formation en langages de programmation">
+                    <img class="brand-logo" src="{{ app.request.basePath }}/images/syntaxia_logo_no_tagline.png" alt="Syntaxia - Centre de formation en langages de programmation">
                 </a>
                 <div class="nav-links">
-                   
                     <a href="{{ path('list_formations') }}">Formations</a>
-                   
+
 
                     {% if is_granted('ROLE_ADMIN') %}
                         <a href="{{ path('list_participants') }}">Participants</a>
+                    {% endif %}
+                    {% if not is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('participant_formations') }}">Mes formations</a>
                     {% endif %}
                     {% if app.user %}
                     <a class="nav-cta" href="{{ path('app_logout') }}">Déconnexion</a>

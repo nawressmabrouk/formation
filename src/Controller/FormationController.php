@@ -102,7 +102,7 @@ final class FormationController extends AbstractController
     #[Route('/listFormations', name: 'list_formations')]
     public function ListFormations(EntityManagerInterface $entityManager, Request $request): Response
     {
-        $formations = $entityManager->getRepository(Formation::class)->findAll();
+        $formations = $entityManager->getRepository(Formation::class)->findBy([],['beginAt' => 'ASC']);
         $form = $this->createFormBuilder()
         ->add("titre",TextType::class) 
         ->add('Valider', SubmitType::class)
